@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STARLABS TECH TYCOON</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff9e6;--bg2:#fffef5;--bg3:#fff8dc;--bg4:#fff3c4;
+  --accent:#4c1d95;--accent2:#7c3aed;--accent-glow:#8b5cf6;
+  --blue:#2563eb;--cyan:#0891b2;--green:#059669;--red:#dc2626;
+  --amber:#d97706;--pink:#db2777;--gold:#b45309;
+  --text:#1a1a2e;--text2:#4a4a5e;--text3:#8a8a9e;
+  --border:#e5d5a8;--radius:14px;--radius-sm:10px;
+  --shadow:0 4px 24px rgba(0,0,0,0.06);
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --btn-dark:#1e1b4b;--btn-dark-hover:#312e81;
+}
+body{
+  background:linear-gradient(180deg,#fff9e6 0%,#fffef0 30%,#fffbe6 60%,#fff8dc 100%);
+  color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden;
+}
+#app{max-width:1440px;margin:0 auto;padding:16px}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 22px;background:#fffef5;border-radius:var(--radius);
+  border:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap;gap:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.04);
+}
+.logo{
+  font-size:1.5rem;font-weight:900;
+  background:linear-gradient(135deg,#4c1d95,#7c3aed,#0891b2);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.res-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.res-item{
+  display:flex;align-items:center;gap:5px;font-size:0.85rem;font-weight:700;
+  background:#fffef5;padding:7px 13px;border-radius:20px;
+  border:1px solid var(--border);
+}
+.res-item .icon{font-size:1rem}
+.speed-control{display:flex;align-items:center;gap:6px}
+.speed-btn{
+  background:#fffef5;border:1px solid var(--border);color:var(--text2);
+  padding:5px 10px;border-radius:6px;cursor:pointer;font-size:0.75rem;
+  transition:all 0.2s;font-weight:700;
+}
+.speed-btn:hover{border-color:#4c1d95;color:#4c1d95}
+.speed-btn.active{background:#1e1b4b;border-color:#1e1b4b;color:#fff}
+
+nav{
+  display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;
+  background:#fffef5;border-radius:var(--radius);padding:6px;
+  border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.03);
+}
+.nav-btn{
+  background:none;border:none;color:var(--text2);padding:10px 16px;
+  border-radius:var(--radius-sm);cursor:pointer;font-size:0.82rem;
+  font-weight:700;transition:all 0.2s;white-space:nowrap;font-family:var(--font);
+}
+.nav-btn:hover{background:#fff8dc;color:#4c1d95}
+.nav-btn.active{background:#1e1b4b;color:#fffbeb}
+
+.panel{display:none;animation:fadeIn 0.3s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.card{
+  background:#fffef5;border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;margin-bottom:16px;box-shadow:0 1px 8px rgba(0,0,0,0.03);
+}
+.card h3{font-size:1.05rem;margin-bottom:12px;color:#4c1d95;display:flex;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.stat-card{
+  background:#fffef5;border:1px solid var(--border);border-radius:var(--radius);
+  padding:13px 14px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.03);
+  transition:transform 0.2s;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+.stat-card .val{font-size:1.5rem;font-weight:900;margin:3px 0}
+.stat-card .lbl{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;font-weight:700}
+.stat-card .val.money{color:#059669}
+.stat-card .val.rep{color:#b45309}
+.stat-card .val.know{color:#0891b2}
+.stat-card .val.emp{color:#4c1d95}
+
+.btn{padding:10px 18px;border-radius:var(--radius-sm);border:none;cursor:pointer;font-weight:700;font-size:0.82rem;transition:all 0.2s;font-family:var(--font);display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:#1e1b4b;color:#fffbeb}
+.btn-primary:hover{background:#312e81;transform:translateY(-1px);box-shadow:0 4px 16px rgba(30,27,75,0.25)}
+.btn-success{background:#065f46;color:#ecfdf5}
+.btn-success:hover{background:#047857;box-shadow:0 4px 12px rgba(6,95,70,0.3)}
+.btn-danger{background:#991b1b;color:#fef2f2}
+.btn-danger:hover{background:#b91c1c}
+.btn-outline{background:none;border:2px solid #1e1b4b;color:#1e1b4b;font-weight:700}
+.btn-outline:hover{background:#1e1b4b;color:#fffbeb}
+.btn-gold{background:#b45309;color:#fffbeb}
+.btn-gold:hover{background:#92400e;box-shadow:0 4px 12px rgba(180,83,9,0.3)}
+.btn-sm{padding:6px 12px;font-size:0.72rem}
+.btn-lg{padding:13px 26px;font-size:0.95rem}
+.btn:disabled{opacity:0.35;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+.item-list{display:flex;flex-direction:column;gap:7px}
+.item-card{
+  background:#fffef5;border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:13px 15px;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;transition:all 0.2s;flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,0.02);
+}
+.item-card:hover{border-color:#4c1d95;box-shadow:0 3px 12px rgba(76,29,149,0.08)}
+.item-card .info{flex:1;min-width:180px}
+.item-card .info .name{font-weight:700;font-size:0.92rem;color:#1a1a2e}
+.item-card .info .sub{font-size:0.78rem;color:var(--text2);margin-top:2px}
+.item-card .stats{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.item-card .stat{text-align:center;font-size:0.78rem}
+.item-card .stat .sv{font-weight:700;font-size:0.95rem}
+.badge{
+  display:inline-block;padding:3px 9px;border-radius:10px;font-size:0.66rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:0.4px;
+}
+.badge-tier1{background:#fef3c7;color:#92400e}
+.badge-tier2{background:#dbeafe;color:#1e40af}
+.badge-tier3{background:#ede9fe;color:#5b21b6}
+.badge-tier4{background:#fce7f3;color:#9d174d}
+.badge-ai{background:#f3e8ff;color:#6d28d9}
+.badge-legendary{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#78350f;animation:pulse 1.5s infinite}
+
+.progress-bar{height:10px;background:#fef3c4;border-radius:5px;overflow:hidden;margin:4px 0}
+.progress-fill{height:100%;border-radius:5px;transition:width 0.4s}
+.progress-fill.blue{background:linear-gradient(90deg,#2563eb,#0891b2)}
+.progress-fill.purple{background:linear-gradient(90deg,#4c1d95,#7c3aed)}
+.progress-fill.green{background:linear-gradient(90deg,#059669,#0891b2)}
+
+.log-area{max-height:200px;overflow-y:auto;font-size:0.78rem;background:#fffbe6;border-radius:var(--radius-sm);padding:11px;border:1px solid var(--border)}
+.log-entry{padding:3px 0;border-bottom:1px solid #fef3c4;color:var(--text2)}
+.log-entry .time{color:#4c1d95;margin-right:7px;font-weight:700}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,26,46,0.55);backdrop-filter:blur(3px);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#fffef5;border:2px solid var(--border);border-radius:var(--radius);padding:22px;max-width:540px;width:92%;max-height:82vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,0.12)}
+.modal h2{margin-bottom:14px;color:#1e1b4b;font-size:1.15rem}
+.modal .close-btn{float:right;background:none;border:none;color:var(--text3);font-size:1.3rem;cursor:pointer;transition:color 0.2s}
+.modal .close-btn:hover{color:#dc2626}
+
+.office-card{text-align:center;padding:18px;background:#fffef5;border-radius:var(--radius-sm);border:1px solid var(--border);transition:all 0.2s}
+.office-card:hover{border-color:#4c1d95;box-shadow:0 3px 14px rgba(76,29,149,0.06)}
+.office-card .office-icon{font-size:2.8rem;margin-bottom:6px}
+.office-card .office-name{font-weight:700;font-size:1.05rem;color:#1a1a2e}
+.office-card .office-bonus{font-size:0.78rem;color:#4c1d95;margin-top:3px;font-weight:600}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.65}}
+.pulse{animation:pulse 2s infinite}
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+.slide-down{animation:slideDown 0.4s ease}
+
+.toast{position:fixed;top:20px;right:20px;z-index:200;animation:slideIn 0.5s ease}
+@keyframes slideIn{from{transform:translateX(120%)}to{transform:translateX(0)}}
+.toast-content{background:#fffef5;border:2px solid #b45309;border-radius:var(--radius);padding:13px 18px;box-shadow:0 4px 20px rgba(180,83,9,0.15);display:flex;align-items:center;gap:9px;color:#1a1a2e}
+.toast-content .icon{font-size:1.4rem}
+.toast-content .msg{font-weight:700}
+
+.emp-happy{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:3px}
+.emp-happy.high{background:#059669}
+.emp-happy.med{background:#d97706}
+.emp-happy.low{background:#dc2626}
+
+.tech-item{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#fffef5;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:5px;transition:all 0.2s}
+.tech-item:hover{border-color:#4c1d95}
+.tech-item.unlocked{border-color:#059669;border-width:2px;background:#f0fdf4}
+.tech-item.locked{opacity:0.55}
+.tech-item .tech-icon{font-size:1.2rem}
+.tech-item .tech-info{flex:1}
+.tech-item .tech-name{font-weight:600;font-size:0.88rem;color:#1a1a2e}
+.tech-item .tech-cost{font-size:0.72rem;color:#4c1d95;font-weight:600}
+
+.dept-card{padding:16px;background:#fffef5;border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;transition:all 0.2s}
+.dept-card:hover{transform:translateY(-2px);box-shadow:0 5px 18px rgba(0,0,0,0.06);border-color:#c4b5fd}
+.dept-card h4{font-size:0.92rem;margin:6px 0 3px;color:#1a1a2e}
+.dept-card p{font-size:0.78rem;color:var(--text2)}
+.dept-card .dept-icon{font-size:1.8rem}
+.dept-card .dept-level{font-size:0.72rem;color:#4c1d95;font-weight:600}
+
+.product-card{background:#fffef5;border-radius:var(--radius-sm);padding:13px;border:1px solid var(--border)}
+.product-card .prod-name{font-weight:700;color:#1a1a2e}
+.product-card .prod-income{color:#059669;font-weight:600}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#fff9e6}
+::-webkit-scrollbar-thumb{background:#d4c8a0;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#4c1d95}
+
+.tutorial-step{position:fixed;z-index:150;background:#fffef5;border:2px solid #4c1d95;border-radius:var(--radius);padding:15px;max-width:300px;box-shadow:0 4px 24px rgba(0,0,0,0.1)}
+.tutorial-step .step-num{font-size:0.68rem;color:#4c1d95}
+.tutorial-step .step-text{margin:7px 0;font-size:0.82rem;color:#1a1a2e}
+
+.office-current{background:linear-gradient(135deg,#fef3c7,#fffbe6,#fef9c3);border:2px solid #b45309;border-radius:var(--radius);padding:18px;text-align:center;margin-bottom:16px}
+.office-current .icon{font-size:2.8rem}
+.office-current .name{font-size:1.2rem;font-weight:700;margin:6px 0;color:#1a1a2e}
+.office-current .details{font-size:0.82rem;color:#4a4a5e}
+
+.endgame-banner{background:linear-gradient(135deg,#fef3c7,#fde68a,#fbbf24);border:3px solid #b45309;border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:16px;animation:pulse 1.5s infinite}
+.endgame-banner h2{color:#78350f;font-size:1.5rem;margin-bottom:8px}
+.endgame-banner p{color:#92400e;font-weight:600}
+
+.leaderboard-table{width:100%;border-collapse:collapse;font-size:0.85rem}
+.leaderboard-table th{background:#1e1b4b;color:#fffbeb;padding:10px 14px;text-align:left;font-weight:700}
+.leaderboard-table td{padding:9px 14px;border-bottom:1px solid var(--border)}
+.leaderboard-table tr:nth-child(even){background:#fffbe6}
+.leaderboard-table tr:hover{background:#fef3c4}
+
+.daily-reward{background:linear-gradient(135deg,#fef3c7,#fef9c3);border:2px solid #b45309;border-radius:var(--radius);padding:16px;text-align:center;margin-bottom:14px}
+.daily-reward .streak{font-size:1.8rem;font-weight:900;color:#b45309}
+.daily-reward .reward-amt{font-size:1.1rem;font-weight:700;color:#059669}
+
+.tab-sub{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab-sub-btn{background:none;border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:16px;cursor:pointer;font-size:0.78rem;font-weight:600;transition:all 0.2s;font-family:var(--font)}
+.tab-sub-btn:hover{border-color:#4c1d95;color:#4c1d95}
+.tab-sub-btn.active{background:#1e1b4b;border-color:#1e1b4b;color:#fffbeb}
+
+@media(max-width:600px){
+  header{flex-direction:column;text-align:center}
+  .res-bar{justify-content:center}
+  nav{overflow-x:auto;flex-wrap:nowrap}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+<header>
+  <span class="logo">✦ STARLABS TECH TYCOON</span>
+  <div class="res-bar">
+    <span class="res-item"><span class="icon">💰</span><span id="money">€5,000</span></span>
+    <span class="res-item"><span class="icon">⭐</span><span id="rep">0</span></span>
+    <span class="res-item"><span class="icon">🧠</span><span id="knowledge">0</span></span>
+    <span class="res-item"><span class="icon">👥</span><span id="empcount">1</span></span>
+    <span class="res-item"><span class="icon">📅</span><span id="day">Day 1</span></span>
+    <div class="speed-control">
+      <button class="speed-btn" data-speed="0" title="Pause">⏸</button>
+      <button class="speed-btn active" data-speed="1" title="1×">▶</button>
+      <button class="speed-btn" data-speed="2" title="2×">⏩</button>
+      <button class="speed-btn" data-speed="5" title="5×">⏭</button>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn active" data-panel="dashboard">📊 Dashboard</button>
+  <button class="nav-btn" data-panel="market">🏪 Market</button>
+  <button class="nav-btn" data-panel="employees">👥 Team</button>
+  <button class="nav-btn" data-panel="office">🏢 Office</button>
+  <button class="nav-btn" data-panel="tech">🔬 Tech</button>
+  <button class="nav-btn" data-panel="products">📦 Products</button>
+  <button class="nav-btn" data-panel="stats">📈 Stats</button>
+  <button class="nav-btn" data-panel="leaderboard">🏆 Leaderboard</button>
+</nav>
+
+<section class="panel active" id="panel-dashboard">
+  <div id="endgame-banner"></div>
+  <div id="daily-reward-area"></div>
+  <div class="stats-row" id="dash-stats"></div>
+  <div class="grid2">
+    <div class="card"><h3>📋 Active Projects</h3><div class="item-list" id="active-projects"></div></div>
+    <div class="card"><h3>📰 Activity Log</h3><div class="log-area" id="log-area"></div></div>
+  </div>
+  <div class="card"><h3>🎯 Achievements</h3><div class="grid3" id="achievements-list"></div></div>
+</section>
+
+<section class="panel" id="panel-market">
+  <div class="card"><h3>🏪 Contract Board <span style="font-size:0.75rem;color:var(--text3)">(Refreshes periodically)</span></h3>
+    <div class="item-list" id="market-list"></div></div>
+</section>
+
+<section class="panel" id="panel-employees">
+  <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="openHireModal()">➕ Hire</button>
+    <button class="btn btn-outline" onclick="autoAssign()">🔄 Auto-Assign</button>
+    <button class="btn btn-gold" onclick="boostAll()">☕ Boost All</button>
+  </div>
+  <div class="card"><h3>👥 Your Team</h3><div class="item-list" id="employee-list"></div></div>
+</section>
+
+<section class="panel" id="panel-office">
+  <div class="office-current" id="office-current"></div>
+  <div class="card"><h3>🏢 Office Upgrades</h3><div class="grid3" id="office-upgrades"></div></div>
+  <div class="card"><h3>🏛 Departments</h3><div class="grid3" id="departments"></div></div>
+  <button class="btn btn-gold" id="btn-expand" onclick="expandGlobal()" style="margin-top:12px">🌍 Expand Globally</button>
+  <div class="grid3" id="global-offices" style="margin-top:14px"></div>
+</section>
+
+<section class="panel" id="panel-tech">
+  <div class="card"><h3>🔬 Research & Technology</h3>
+    <p style="color:var(--text2);margin-bottom:10px;font-size:0.85rem">Spend Knowledge Points to unlock new technologies.</p>
+    <div id="tech-tree"></div></div>
+</section>
+
+<section class="panel" id="panel-products">
+  <div style="margin-bottom:14px"><button class="btn btn-primary" onclick="openProductModal()">🚀 Create Product</button></div>
+  <div class="card"><h3>📦 Your Products (Passive Income)</h3><div class="grid2" id="products-list"></div></div>
+</section>
+
+<section class="panel" id="panel-stats">
+  <div class="stats-row" id="stats-detailed"></div>
+  <div class="card"><h3>📊 Company Overview</h3><div id="company-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"></div></div>
+  <div class="card"><h3>🎖 Achievements</h3><div class="grid3" id="recent-achievements"></div></div>
+  <div class="card"><h3>🔄 Prestige</h3>
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:8px">Prestige resets your company but grants permanent bonuses for your next run.</p>
+    <div id="prestige-info"></div>
+    <button class="btn btn-gold btn-lg" id="prestige-btn" onclick="prestige()" style="margin-top:10px">🌟 Prestige (Coming soon)</button>
+  </div>
+</section>
+
+<section class="panel" id="panel-leaderboard">
+  <div class="card"><h3>🏆 Local Leaderboard (Top Companies)</h3>
+    <table class="leaderboard-table" id="leaderboard-body"><thead><tr><th>#</th><th>Company</th><th>Value</th><th>Projects</th><th>Employees</th></tr></thead><tbody></tbody></table></div>
+</section>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="hire-modal"><div class="modal slide-down">
+  <button class="close-btn" onclick="closeModal('hire-modal')">&times;</button>
+  <h2>Hire Employee</h2><div class="item-list" id="hire-list"></div>
+  <p style="margin-top:10px;font-size:0.75rem;color:var(--text3)">💡 Higher-tier employees unlock with reputation.</p>
+</div></div>
+
+<div class="modal-overlay" id="event-modal"><div class="modal slide-down">
+  <h2 id="event-title">📢 Event</h2><p id="event-desc"></p>
+  <div id="event-actions" style="margin-top:14px;display:flex;gap:8px"></div>
+</div></div>
+
+<div class="modal-overlay" id="product-modal"><div class="modal slide-down">
+  <button class="close-btn" onclick="closeModal('product-modal')">&times;</button>
+  <h2>Create Product</h2><div class="item-list" id="product-create-list"></div>
+</div></div>
+
+<div class="modal-overlay" id="tutorial-modal"><div class="modal slide-down">
+  <h2 id="tut-title">🚀 Welcome!</h2><p id="tut-text"></p>
+  <div style="margin-top:10px;display:flex;gap:8px">
+    <button class="btn btn-primary" id="tut-next">Next →</button>
+    <button class="btn btn-outline" id="tut-skip">Skip</button>
+  </div>
+</div></div>
+
+<div id="toast-container" style="position:fixed;top:20px;right:20px;z-index:200"></div>
+
+<script>
+// ============================================================
+// STARLABS TECH TYCOON v2 — Complete Game Logic
+// ============================================================
+
+const OFFICES=[{name:'Garage Office',icon:'🏚️',cost:0,capacity:5,repBonus:0,prodBonus:1,desc:'A humble beginning.'},{name:'Small Startup Office',icon:'🏢',cost:10000,capacity:10,repBonus:5,prodBonus:1.12,desc:'Your first real office.'},{name:'Modern Workspace',icon:'🏬',cost:50000,capacity:25,repBonus:10,prodBonus:1.25,desc:'Open plan, modern design.'},{name:'Tech Headquarters',icon:'🏗️',cost:200000,capacity:50,repBonus:20,prodBonus:1.4,desc:'A proper tech HQ.'},{name:'Corporate Tower',icon:'🏙️',cost:1000000,capacity:100,repBonus:35,prodBonus:1.6,desc:'Downtown skyscraper.'},{name:'Intl Campus',icon:'🌐',cost:5000000,capacity:250,repBonus:55,prodBonus:1.8,desc:'Sprawling tech campus.'},{name:'Global Innovation Center',icon:'🌟',cost:25000000,capacity:500,repBonus:80,prodBonus:2.1,desc:'World-class facility.'},{name:'AI Mega Campus',icon:'🤖',cost:100000000,capacity:1000,repBonus:100,prodBonus:2.5,desc:'The pinnacle of tech campuses.'}];
+
+const TECH_TREE=[{id:'web',name:'Website Development',icon:'🌐',cost:0,desc:'Build basic websites.'},{id:'mobile',name:'Mobile Development',icon:'📱',cost:50,desc:'Build mobile apps.',requires:'web'},{id:'cloud',name:'Cloud Computing',icon:'☁️',cost:200,desc:'Deploy to cloud.',requires:'mobile'},{id:'devops',name:'DevOps Pipeline',icon:'⚙️',cost:500,desc:'Automate deployments.',requires:'cloud'},{id:'ai',name:'AI Integration',icon:'🤖',cost:1500,desc:'AI-powered solutions.',requires:'devops'},{id:'ml',name:'Machine Learning',icon:'🧠',cost:4000,desc:'Advanced ML models.',requires:'ai'},{id:'auto',name:'Automation Systems',icon:'🔄',cost:10000,desc:'Full automation.',requires:'ml'},{id:'enterprise',name:'Enterprise Solutions',icon:'🏛️',cost:30000,desc:'Enterprise-grade software.',requires:'auto'},{id:'quantum',name:'Quantum Computing',icon:'⚛️',cost:100000,desc:'Quantum algorithms.',requires:'enterprise'},{id:'agi',name:'AGI Research',icon:'🌟',cost:500000,desc:'Artificial General Intelligence.',requires:'quantum'}];
+
+const DEPARTMENTS=[{id:'dev',name:'Software Dept',icon:'💻',cost:2000,desc:'Speeds development.',effect:'devSpeed'},{id:'qa',name:'QA Department',icon:'🔍',cost:3000,desc:'Reduces bugs.',effect:'qaReduce'},{id:'design',name:'Design Dept',icon:'🎨',cost:2500,desc:'Improves satisfaction.',effect:'satisfaction'},{id:'sales',name:'Sales Dept',icon:'📞',cost:4000,desc:'Brings more clients.',effect:'moreClients'},{id:'support',name:'Support Dept',icon:'🎧',cost:3500,desc:'Recurring revenue.',effect:'recurring'},{id:'ai_dept',name:'AI Department',icon:'🤖',cost:8000,desc:'Unlocks AI projects.',effect:'aiProjects'},{id:'research',name:'Research Dept',icon:'🔬',cost:10000,desc:'Unlocks technologies.',effect:'research'}];
+
+const PRODUCTS=[{id:'saas',name:'SaaS Platform',cost:15000,income:800,icon:'☁️',desc:'Monthly subscription software.'},{id:'crm',name:'CRM Software',cost:20000,income:1200,icon:'📋',desc:'Customer relationship management.'},{id:'accounting',name:'Accounting Software',cost:18000,income:1000,icon:'📊',desc:'Business accounting suite.'},{id:'ai_assist',name:'AI Assistant',cost:50000,income:3000,icon:'🤖',desc:'AI-powered virtual assistant.',requires:'ai'},{id:'hosting',name:'Hosting Service',cost:25000,income:1500,icon:'🖥️',desc:'Cloud hosting platform.',requires:'cloud'},{id:'sub',name:'Subscription Suite',cost:35000,income:2200,icon:'📦',desc:'All-in-one business suite.'}];
+
+const ROLES=[{id:'junior',name:'Junior Developer',icon:'👨‍💻',salary:1500,minRep:0,skill:10,cost:2000},{id:'senior',name:'Senior Developer',icon:'👨‍🔬',salary:3500,minRep:5,skill:25,cost:5000},{id:'fullstack',name:'Full Stack Developer',icon:'🧑‍💻',salary:4500,minRep:10,skill:35,cost:8000},{id:'mobile',name:'Mobile Developer',icon:'📱',salary:4000,minRep:8,skill:30,cost:7000},{id:'qa',name:'QA Engineer',icon:'🔍',salary:3000,minRep:3,skill:15,cost:4000},{id:'designer',name:'UI/UX Designer',icon:'🎨',salary:3200,minRep:5,skill:20,cost:4500},{id:'devops',name:'DevOps Engineer',icon:'⚙️',salary:5000,minRep:12,skill:30,cost:9000},{id:'ai_eng',name:'AI Engineer',icon:'🤖',salary:7000,minRep:20,skill:50,cost:15000},{id:'pm',name:'Project Manager',icon:'📋',salary:4000,minRep:8,skill:20,cost:6000},{id:'support',name:'Support Agent',icon:'🎧',salary:2000,minRep:0,skill:8,cost:2500},{id:'sales',name:'Sales Manager',icon:'💼',salary:3500,minRep:5,skill:15,cost:5000},{id:'marketing',name:'Marketing Manager',icon:'📢',salary:3800,minRep:10,skill:18,cost:5500},{id:'hr',name:'HR Manager',icon:'👔',salary:3000,minRep:5,skill:12,cost:4000}];
+
+const CLIENT_POOLS={tier1:['Local Restaurant','Barber Shop','Beauty Salon','Grocery Store','Coffee Shop','Bakery','Flower Shop','Bookstore','Pet Store','Gym'],tier2:['Tech Startup','School District','Marketing Agency','Real Estate Firm','Law Office','Medical Clinic','Fitness Chain','Newspaper'],tier3:['Regional Bank','Hospital Network','Insurance Co','Manufacturing Corp','Retail Chain','Logistics Co','Telecom Provider'],tier4:['Federal Government','Global Bank','Fortune 500 Corp','Intl Airline','UN Agency','Global Media Conglomerate']};
+
+const PROJECT_TYPES={tier1:[{name:'Business Website',icon:'🌐',baseReward:3000,days:3,minSkill:1},{name:'Landing Page',icon:'📄',baseReward:2000,days:2,minSkill:1},{name:'Simple Blog',icon:'✍️',baseReward:2500,days:2,minSkill:1},{name:'Portfolio Site',icon:'🎨',baseReward:3500,days:3,minSkill:2}],tier2:[{name:'Mobile App',icon:'📱',baseReward:15000,days:7,minSkill:5},{name:'E-Commerce Platform',icon:'🛒',baseReward:25000,days:10,minSkill:8,requires:'web'},{name:'Dashboard',icon:'📊',baseReward:20000,days:8,minSkill:6},{name:'CRM System',icon:'📋',baseReward:22000,days:9,minSkill:7}],tier3:[{name:'Fintech App',icon:'💳',baseReward:80000,days:14,minSkill:15,requires:'cloud'},{name:'Banking System',icon:'🏦',baseReward:150000,days:18,minSkill:20,requires:'cloud'},{name:'AI Chatbot Platform',icon:'🤖',baseReward:100000,days:15,minSkill:18,requires:'ai'},{name:'Enterprise Software',icon:'🏢',baseReward:120000,days:16,minSkill:16,requires:'enterprise'},{name:'Gaming Platform',icon:'🎮',baseReward:90000,days:13,minSkill:22},{name:'Cybersecurity System',icon:'🔒',baseReward:130000,days:17,minSkill:25,requires:'cloud'}],tier4:[{name:'Government Portal',icon:'🏛️',baseReward:500000,days:25,minSkill:30,requires:'enterprise'},{name:'Global Banking Network',icon:'🌍',baseReward:800000,days:30,minSkill:40,requires:'enterprise'},{name:'AI Automation Platform',icon:'🧠',baseReward:1000000,days:28,minSkill:50,requires:'agi'},{name:'Cybersecurity Network',icon:'🔒',baseReward:600000,days:22,minSkill:35,requires:'cloud'},{name:'Cloud Infrastructure',icon:'☁',baseReward:450000,days:20,minSkill:38,requires:'cloud'}]};
+
+const RANDOM_EVENTS=[{title:'Server Crash! 💥',desc:'Critical server failure delays projects by 2 days.',effect:'delay'},{title:'Employee Resignation 😢',desc:'An employee is considering leaving.',effect:'resignation'},{title:'Investor Offer 💰',desc:'A VC firm wants to invest €50,000.',effect:'investor'},{title:'Competitor Attack ⚔️',desc:'A rival is poaching your clients!',effect:'competitor'},{title:'Security Breach 🔓',desc:'Minor vulnerability discovered.',effect:'breach'},{title:'Viral Success 🚀',desc:'Your latest project went viral! +15 Rep.',effect:'viral'},{title:'Economic Boom 📈',desc:'Tech sector booming! Rewards +20%.',effect:'boom'},{title:'Hackathon Win 🏆',desc:'Your team won a hackathon! +10 Knowledge.',effect:'hackathon'},{title:'Major Enterprise Contract 📜',desc:'A massive client wants a custom solution.',effect:'enterprise'},{title:'Recession 📉',desc:'Economic uncertainty. Budgets shrink.',effect:'recession'}];
+
+const ACHIEVEMENTS=[{id:'first_project',name:'First Project',desc:'Complete your first project.',check:s=>s.completedProjects>=1},{id:'ten_projects',name:'Getting Started',desc:'Complete 10 projects.',check:s=>s.completedProjects>=10},{id:'fifty_projects',name:'Project Machine',desc:'Complete 50 projects.',check:s=>s.completedProjects>=50},{id:'hundred_projects',name:'Century Club',desc:'Complete 100 projects.',check:s=>s.completedProjects>=100},{id:'money_10k',name:'Five Figures',desc:'Reach €10,000.',check:s=>s.money>=10000},{id:'money_100k',name:'Six Figures',desc:'Reach €100,000.',check:s=>s.money>=100000},{id:'money_1m',name:'Millionaire',desc:'Reach €1,000,000.',check:s=>s.money>=1000000},{id:'money_1b',name:'Billionaire',desc:'Reach €1,000,000,000.',check:s=>s.money>=1000000000},{id:'rep_50',name:'Known Name',desc:'Reach 50 Reputation.',check:s=>s.reputation>=50},{id:'rep_100',name:'Industry Legend',desc:'Reach 100 Reputation.',check:s=>s.reputation>=100},{id:'emp_10',name:'Small Team',desc:'Hire 10 employees.',check:s=>s.employees.length>=10},{id:'emp_50',name:'Growing Company',desc:'Hire 50 employees.',check:s=>s.employees.length>=50},{id:'emp_100',name:'Enterprise',desc:'Hire 100 employees.',check:s=>s.employees.length>=100},{id:'office_3',name:'Moving Up',desc:'Upgrade to Tech HQ.',check:s=>s.officeLevel>=3},{id:'office_7',name:'Mega Campus',desc:'Build AI Mega Campus.',check:s=>s.officeLevel>=7},{id:'all_tech',name:'Full Stack',desc:'Unlock all tech.',check:s=>s.unlockedTech.length>=TECH_TREE.length},{id:'first_product',name:'Product Launch',desc:'Create your first product.',check:s=>s.products.length>=1},{id:'daily_streak',name:'Daily Grind',desc:'Reach 7-day login streak.',check:s=>s.dailyStreak>=7}];
+
+const GLOBAL_OFFICES=[{city:'London',icon:'🇬🇧',cost:100000,bonus:'Productivity +10%',prodBonus:0.1},{city:'New York',icon:'🇺🇸',cost:150000,bonus:'Rep gain +15%',repBonus:0.15},{city:'Dubai',icon:'🇦🇪',cost:200000,bonus:'Money +20%',moneyBonus:0.2},{city:'Singapore',icon:'🇸🇬',cost:180000,bonus:'Knowledge +25%',knowBonus:0.25},{city:'Tokyo',icon:'🇯🇵',cost:250000,bonus:'Speed +15%',speedBonus:0.15},{city:'Berlin',icon:'🇩🇪',cost:120000,bonus:'Happiness +10%',happyBonus:0.1}];
+
+// ==================== DEFAULT STATE ====================
+const DEFAULT_STATE={
+  money:5000,reputation:0,knowledge:0,officeLevel:0,completedProjects:0,
+  totalEarned:0,day:1,employees:[],activeProjects:[],unlockedTech:['web'],
+  unlockedDepts:[],deptLevels:{},products:[],unlockedOffices:[],achievements:[],
+  employeeIdCounter:1,tickSpeed:1,marketRefreshDay:1,marketListings:[],
+  boomActive:false,boomTurns:0,recessionActive:false,recessionTurns:0,
+  tutorialDone:false,tutorialStep:0,dailyStreak:0,lastLoginDay:0,dailyClaimed:false,
+  prestigeCount:0,prestigeBonus:0
+};
+let G=JSON.parse(JSON.stringify(DEFAULT_STATE));
+G.employees=[];G.activeProjects=[];G.marketListings=[];G.products=[];
+G.unlockedTech=['web'];G.unlockedDepts=[];G.deptLevels={};
+G.achievements=[];G.unlockedOffices=[];G.employeeIdCounter=1;
+G.dailyStreak=0;G.lastLoginDay=0;G.dailyClaimed=false;G.prestigeCount=0;G.prestigeBonus=0;
+
+// ==================== INIT ====================
+function initGame(){
+  addEmployee('junior',null,{level:1,happiness:80});
+  refreshMarket();
+  if(!G.tutorialDone)startTutorial();
+  checkDailyReward();
+  renderAll();
+  addLog('🚀 Welcome to STARLABS TECH TYCOON! Build the world\'s #1 tech company.');
+}
+function addEmployee(roleId,name,opts){
+  const role=ROLES.find(r=>r.id===roleId);
+  if(!role)return null;
+  const names=['Alex','Jordan','Taylor','Morgan','Casey','Riley','Quinn','Avery','Blake','Dakota','Skyler','Reese','Finley','Harper','Parker'];
+  const emp={id:G.employeeIdCounter++,name:name||names[Math.floor(Math.random()*names.length)],role:roleId,icon:role.icon,title:role.name,salary:role.salary,skill:role.skill,level:(opts&&opts.level)||1,happiness:(opts&&opts.happiness)||60+Math.floor(Math.random()*30),experience:0,assigned:null};
+  G.employees.push(emp);return emp;
+}
+function refreshMarket(){
+  G.marketListings=[];
+  const officeIdx=G.officeLevel;
+  const maxTier=Math.min(4,officeIdx>=3?4:officeIdx>=1?3:officeIdx>=0?2:1);
+  const count=3+Math.floor(Math.random()*4)+G.officeLevel;
+  for(let i=0;i<count;i++){
+    const tier=Math.min(maxTier,1+Math.floor(Math.random()*maxTier));
+    const client=CLIENT_POOLS['tier'+tier][Math.floor(Math.random()*CLIENT_POOLS['tier'+tier].length)];
+    const types=PROJECT_TYPES['tier'+tier].filter(t=>!t.requires||G.unlockedTech.includes(t.requires));
+    if(types.length===0)continue;
+    const project=types[Math.floor(Math.random()*types.length)];
+    let reward=project.baseReward;
+    if(G.boomActive)reward=Math.floor(reward*1.2);
+    if(G.recessionActive)reward=Math.floor(reward*0.85);
+    reward=Math.floor(reward*(0.8+Math.random()*0.4));
+    G.marketListings.push({id:'mkt_'+Date.now()+'_'+i,client,tier,project:project.name,icon:project.icon,reward,days:project.days,minSkill:project.minSkill,requires:project.requires||null});
+  }
+  if(G.officeLevel>=2&&Math.random()<0.05){
+    G.marketListings.push({id:'legendary_'+Date.now(),client:'🌟 Legendary Client',tier:Math.min(4,G.officeLevel+1),project:'Revolutionary Platform',icon:'💎',reward:100000*(G.officeLevel+1),days:20,minSkill:30,requires:'ai',legendary:true});
+    addLog('💎 A LEGENDARY contract has appeared!');
+  }
+}
+
+// ==================== DAILY REWARD ====================
+function checkDailyReward(){
+  const today=new Date().toDateString();
+  if(G.lastLoginDay===today){G.dailyClaimed=true;return}
+  if(G.lastLoginDay){
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    if(G.lastLoginDay===yesterday)G.dailyStreak++;else G.dailyStreak=1;
+  }else{G.dailyStreak=1}
+  G.lastLoginDay=today;G.dailyClaimed=false;
+  const bonus=500+(G.dailyStreak*200);
+  G.money+=bonus;
+  G.dailyStreak=Math.min(G.dailyStreak,30);
+  addLog(`📅 Daily Reward: Day ${G.dailyStreak} streak! +€${bonus.toLocaleString()}`);
+  showToast('🎁',`Daily Reward: €${bonus.toLocaleString()} (${G.dailyStreak}-day streak!)`);
+}
+
+// ==================== GAME LOOP ====================
+function startGameLoop(){clearInterval(tickInterval);tickInterval=setInterval(gameTick,1000)}
+let tickInterval;startGameLoop();
+
+function gameTick(){
+  if(!G||G.tickSpeed===0)return;
+  for(let t=0;t<G.tickSpeed;t++){
+    for(let i=G.activeProjects.length-1;i>=0;i--){
+      const proj=G.activeProjects[i];if(!proj)continue;
+      const totalSkill=proj.assigned.reduce((sum,eid)=>{const emp=G.employees.find(e=>e.id===eid);return sum+(emp?emp.skill*(emp.happiness/100):0)},0);
+      const deptBonus=(G.deptLevels['dev']||0)*0.1;
+      const globalBonus=G.unlockedOffices.reduce((s,o)=>s+(o.speedBonus||0),0);
+      const speed=Math.max(0.3,(totalSkill/Math.max(1,proj.minSkill))*OFFICES[G.officeLevel].prodBonus*(1+deptBonus)*(1+globalBonus)*(1+G.prestigeBonus*0.25));
+      const qaLevel=(G.deptLevels['qa']||0)*0.1;
+      proj.quality=Math.min(100,proj.quality+speed*(1+qaLevel));
+      if(proj.quality>=100){completeProject(proj);G.activeProjects.splice(i,1)}
+    }
+    for(const emp of G.employees){
+      if(emp.assigned){emp.experience+=0.5;emp.happiness=Math.max(10,emp.happiness-0.08);if(emp.experience>=emp.level*20){emp.level++;emp.skill+=Math.floor(5+Math.random()*5);emp.experience=0;emp.salary=Math.floor(emp.salary*1.2);addLog(`🔼 ${emp.name} (${emp.title}) → Level ${emp.level}!`)}}
+      else{emp.happiness=Math.max(10,emp.happiness-0.2)}
+      if(emp.happiness<12&&Math.random()<0.0008){addLog(`😢 ${emp.name} (${emp.title}) quit from burnout!`);G.employees=G.employees.filter(e=>e.id!==emp.id)}
+    }
+    if(Math.random()<0.1){G.day++;
+      let totalSalary=0;for(const emp of G.employees)totalSalary+=emp.salary/30;G.money-=totalSalary;
+      let prodIncome=0;for(const prod of G.products){const deptBonus=(G.deptLevels['support']||0)*50;prodIncome+=prod.income+deptBonus}
+      G.money+=prodIncome;
+      if(G.day-G.marketRefreshDay>=3+Math.floor(Math.random()*2)){refreshMarket();G.marketRefreshDay=G.day}
+      if(Math.random()<0.07)triggerRandomEvent();
+      if(G.boomActive&&--G.boomTurns<=0){G.boomActive=false;addLog('📉 Boom ended.')}
+      if(G.recessionActive&&--G.recessionTurns<=0){G.recessionActive=false;addLog('📈 Recession over!')}
+      if(G.deptLevels['research']&&Math.random()<0.05*G.deptLevels['research'])G.knowledge+=G.deptLevels['research'];
+      if(G.deptLevels['sales']&&Math.random()<0.1)refreshMarket();
+    }
+    if(G.money<-5000)G.money=-5000;
+  }
+  checkAchievements();
+  checkEndGame();
+  renderAll();
+}
+
+function completeProject(proj){
+  const qualityBonus=(proj.quality/100)*0.5+0.5;
+  let reward=Math.floor(proj.reward*qualityBonus);
+  const moneyBonus=G.unlockedOffices.reduce((s,o)=>s+(o.moneyBonus||0),0);
+  reward=Math.floor(reward*(1+moneyBonus));
+  G.money+=reward;G.totalEarned+=reward;G.completedProjects++;
+  const repBonus=G.unlockedOffices.reduce((s,o)=>s+(o.repBonus||0),0);
+  G.reputation=Math.min(100,G.reputation+Math.floor(proj.tier*2*qualityBonus*(1+repBonus)));
+  const knowBonus=G.unlockedOffices.reduce((s,o)=>s+(o.knowBonus||0),0);
+  G.knowledge+=Math.floor(proj.tier*3*qualityBonus*(1+knowBonus));
+  for(const eid of proj.assigned){const emp=G.employees.find(e=>e.id===eid);if(emp){emp.assigned=null;emp.happiness=Math.min(100,emp.happiness+12)}}
+  addLog(`✅ "${proj.project}" for ${proj.client} done! +€${reward.toLocaleString()} (${Math.floor(proj.quality)}% quality)`);
+}
+
+function triggerRandomEvent(){
+  const event=RANDOM_EVENTS[Math.floor(Math.random()*RANDOM_EVENTS.length)];
+  switch(event.effect){
+    case'delay':for(const p of G.activeProjects)p.quality=Math.max(0,p.quality-10);addLog('⚠️ '+event.title+' - '+event.desc);break;
+    case'resignation':if(G.employees.length>1){const emp=G.employees[Math.floor(Math.random()*G.employees.length)];emp.happiness-=30;addLog('⚠️ '+event.title+' - '+emp.name+' is unhappy.')}break;
+    case'investor':G.money+=50000;G.reputation+=3;addLog('💰 '+event.title+' - '+event.desc);break;
+    case'competitor':G.reputation=Math.max(0,G.reputation-5);addLog('⚠️ '+event.title+' - '+event.desc);break;
+    case'breach':G.money-=Math.floor(Math.random()*5000);G.reputation=Math.max(0,G.reputation-3);addLog('🔓 '+event.title+' - '+event.desc);break;
+    case'viral':G.reputation=Math.min(100,G.reputation+15);addLog('🚀 '+event.title+' - '+event.desc);break;
+    case'boom':G.boomActive=true;G.boomTurns=20;G.recessionActive=false;addLog('📈 '+event.title+' - '+event.desc);break;
+    case'hackathon':G.knowledge+=10;addLog('🏆 '+event.title+' - '+event.desc);break;
+    case'enterprise':addLog('📜 '+event.title+' - '+event.desc);refreshMarket();break;
+    case'recession':G.recessionActive=true;G.recessionTurns=15;G.boomActive=false;addLog('📉 '+event.title+' - '+event.desc);break;
+  }
+}
+
+function checkAchievements(){for(const ach of ACHIEVEMENTS){if(!G.achievements.includes(ach.id)&&ach.check(G)){G.achievements.push(ach.id);addLog('🏆 '+ach.name+'!');showToast('🏆',ach.name+' - '+ach.desc)}}}
+function checkEndGame(){
+  const won=G.money>=1000000000&&G.employees.length>=1000&&G.officeLevel>=7&&G.reputation>=100&&G.unlockedTech.length>=TECH_TREE.length;
+  if(won&&!G._endgameShown){G._endgameShown=true;showToast('👑','YOU WIN! World\'s #1 Tech Company!')}
+}
+
+// ==================== PRESTIGE ====================
+function prestige(){
+  const bonus=Math.floor(G.totalEarned/10000000);
+  if(bonus<1){addLog('❌ Need at least €10M total earned to prestige.');return}
+  if(!confirm(`Prestige will reset your company but grant +${bonus}% permanent bonus. Continue?`))return;
+  G.prestigeCount++;G.prestigeBonus+=bonus;
+  const money=5000+(G.prestigeBonus*1000);
+  G=JSON.parse(JSON.stringify(DEFAULT_STATE));
+  G.employees=[];G.activeProjects=[];G.marketListings=[];G.products=[];
+  G.unlockedTech=['web'];G.unlockedDepts=[];G.deptLevels={};
+  G.achievements=[];G.unlockedOffices=[];G.employeeIdCounter=1;
+  G.money=money;G.prestigeCount=(G.prestigeCount||0)+1;G.prestigeBonus=bonus;
+  G.dailyStreak=G.dailyStreak||0;G.lastLoginDay=G.lastLoginDay||0;
+  initGame();addLog(`🌟 Prestige ${G.prestigeCount}! +${bonus}% permanent bonus. Starting cash: €${money.toLocaleString()}`);
+}
+
+// ==================== ACTIONS ====================
+function acceptContract(listing){
+  if(!listing||!listing.id)return;
+  const office=OFFICES[G.officeLevel];
+  const assignedCount=G.employees.filter(e=>e.assigned).length;
+  if(assignedCount>=G.employees.length){addLog('❌ No available employees.');return}
+  const idx=G.marketListings.findIndex(m=>m.id===listing.id);if(idx===-1)return;
+  const proj={...G.marketListings[idx],quality:0,assigned:[],startDay:G.day,phase:'dev'};
+  const available=G.employees.filter(e=>!e.assigned);available.sort((a,b)=>b.skill-a.skill);
+  if(available.length>0){proj.assigned.push(available[0].id);available[0].assigned=proj.id}
+  G.activeProjects.push(proj);G.marketListings.splice(idx,1);
+  addLog(`📋 Accepted: "${proj.project}" for ${proj.client} — €${proj.reward.toLocaleString()}`);
+  renderAll()
+}
+function assignEmployee(empId,projId){
+  const emp=G.employees.find(e=>e.id===empId),proj=G.activeProjects.find(p=>p.id===projId);
+  if(!emp||!proj)return;
+  if(emp.assigned===projId){emp.assigned=null;proj.assigned=proj.assigned.filter(id=>id!==empId)}
+  else{if(emp.assigned){const op=G.activeProjects.find(p=>p.id===emp.assigned);if(op)op.assigned=op.assigned.filter(id=>id!==empId)}emp.assigned=projId;if(!proj.assigned.includes(empId))proj.assigned.push(empId)}
+  renderAll()
+}
+function autoAssign(){for(const emp of G.employees){if(emp.assigned)continue;if(G.activeProjects.length===0)break;const p=G.activeProjects[0];emp.assigned=p.id;if(!p.assigned.includes(emp.id))p.assigned.push(emp.id)}addLog('🔄 Auto-assigned.');renderAll()}
+function boostAll(){if(G.money<G.employees.length*500){addLog('❌ Need €500 per employee.');return}G.money-=G.employees.length*500;for(const e of G.employees)e.happiness=Math.min(100,e.happiness+15);addLog('☕ Boosted all employees!');renderAll()}
+function hireEmployee(roleId){
+  const role=ROLES.find(r=>r.id===roleId);if(!role)return;
+  if(G.reputation<role.minRep){addLog('❌ Need '+role.minRep+' rep.');return}
+  if(G.employees.length>=OFFICES[G.officeLevel].capacity){addLog('❌ Office at max capacity.');return}
+  if(G.money<role.cost){addLog('❌ Need €'+role.cost.toLocaleString()+'.');return}
+  G.money-=role.cost;const emp=addEmployee(roleId);addLog('👋 Hired '+emp.name+' as '+role.name+'!');closeModal('hire-modal');renderAll()
+}
+function upgradeOffice(idx){if(idx!==G.officeLevel+1)return;const o=OFFICES[idx];if(G.money<o.cost){addLog('❌ Need €'+o.cost.toLocaleString()+'.');return}G.money-=o.cost;G.officeLevel=idx;G.reputation+=o.repBonus;addLog('🏢 Upgraded to '+o.name+'!');renderAll()}
+function unlockTech(techId){
+  const tech=TECH_TREE.find(t=>t.id===techId);if(!tech||G.unlockedTech.includes(techId))return;
+  if(tech.requires&&!G.unlockedTech.includes(tech.requires)){addLog('❌ Prerequisite not met.');return}
+  if(G.knowledge<tech.cost){addLog('❌ Need '+tech.cost+' knowledge.');return}
+  G.knowledge-=tech.cost;G.unlockedTech.push(techId);addLog('🔬 Unlocked: '+tech.name+'!');renderAll()
+}
+function upgradeDepartment(deptId){
+  const dept=DEPARTMENTS.find(d=>d.id===deptId);if(!dept)return;
+  const lvl=G.deptLevels[deptId]||0;const cost=dept.cost*(lvl+1);
+  if(G.money<cost){addLog('❌ Need €'+cost.toLocaleString()+'.');return}
+  if(!G.unlockedDepts.includes(deptId)){G.unlockedDepts.push(deptId);G.deptLevels[deptId]=1;G.money-=cost;addLog('🏛 Established '+dept.name+'!')}
+  else{if(lvl>=10){addLog('❌ Max level.');return}G.deptLevels[deptId]=lvl+1;G.money-=cost;addLog('📈 '+dept.name+' → Lv '+G.deptLevels[deptId]+'!')}
+  renderAll()
+}
+function createProduct(prodId){
+  const prod=PRODUCTS.find(p=>p.id===prodId);if(!prod)return;
+  if(prod.requires&&!G.unlockedTech.includes(prod.requires)){addLog('❌ Tech not met.');return}
+  if(G.money<prod.cost){addLog('❌ Need €'+prod.cost.toLocaleString()+'.');return}
+  G.money-=prod.cost;G.products.push({...prod,level:1});addLog('🚀 Created: '+prod.name+'! (+€'+prod.income.toLocaleString()+'/mo)');closeModal('product-modal');renderAll()
+}
+function expandGlobal(){
+  const available=GLOBAL_OFFICES.filter(o=>!G.unlockedOffices.find(uo=>uo.city===o.city));
+  if(available.length===0){addLog('🌍 All offices unlocked!');return}
+  const office=available[0];if(G.money<office.cost){addLog('❌ Need €'+office.cost.toLocaleString()+'.');return}
+  G.money-=office.cost;G.unlockedOffices.push(office);G.reputation+=5;addLog('🌍 Opened '+office.city+' office! '+office.bonus);renderAll()
+}
+function expandGlobalTo(city){
+  const office=GLOBAL_OFFICES.find(o=>o.city===city);if(!office||G.money<office.cost){addLog('❌ Need €'+office.cost.toLocaleString()+'.');return}
+  G.money-=office.cost;G.unlockedOffices.push(office);G.reputation+=5;addLog('🌍 Opened '+city+' office! '+office.bonus);renderAll()
+}
+
+// ==================== MODALS ====================
+function openHireModal(){
+  document.getElementById('hire-list').innerHTML=ROLES.map(r=>{const can=G.reputation>=r.minRep&&G.money>=r.cost&&G.employees.length<OFFICES[G.officeLevel].capacity;return`<div class="item-card"><div class="info"><div class="name">${r.icon} ${r.name}</div><div class="sub">Skill:${r.skill}|Salary:€${r.salary}/mo|Cost:€${r.cost.toLocaleString()}</div>${G.reputation<r.minRep?`<div class="sub" style="color:#dc2626">Requires ${r.minRep} Rep</div>`:''}</div><button class="btn btn-primary btn-sm" ${!can?'disabled':''} onclick="hireEmployee('${r.id}')">Hire</button></div>`}).join('');
+  document.getElementById('hire-modal').classList.add('show')
+}
+function openProductModal(){
+  document.getElementById('product-create-list').innerHTML=PRODUCTS.map(p=>{const can=G.money>=p.cost&&(!p.requires||G.unlockedTech.includes(p.requires));return`<div class="item-card"><div class="info"><div class="name">${p.icon} ${p.name}</div><div class="sub">Cost:€${p.cost.toLocaleString()}|Income:€${p.income}/mo|${p.desc}</div>${p.requires&&!G.unlockedTech.includes(p.requires)?`<div class="sub" style="color:#dc2626">Requires:${p.requires}</div>`:''}</div><button class="btn btn-success btn-sm" ${!can?'disabled':''} onclick="createProduct('${p.id}')">Create</button></div>`}).join('');
+  document.getElementById('product-modal').classList.add('show')
+}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+// ==================== TUTORIAL ====================
+const TUTORIAL_STEPS=[{title:'Welcome! 🚀',text:'Start with €5,000 and a developer in a garage. Build the world\'s #1 tech company.'},{title:'Marketplace 🏪',text:'Accept contracts from the Market tab to earn money and reputation.'},{title:'Team 👥',text:'Hire more developers from the Team tab. Each role has unique skills.'},{title:'Office 🏢',text:'Upgrade your office to increase capacity and speed.'},{title:'Tech 🔬',text:'Spend Knowledge on the Tech tree to unlock new project types.'},{title:'Products 📦',text:'Build your own products for passive monthly income.'},{title:'Ready! 🎮',text:'Start by accepting a contract from the Market. Good luck!'}];
+function startTutorial(){G.tutorialStep=0;showTutorialStep()}
+function showTutorialStep(){
+  const step=TUTORIAL_STEPS[G.tutorialStep];if(!step){document.getElementById('tutorial-modal').classList.remove('show');G.tutorialDone=true;saveGame();return}
+  document.getElementById('tut-title').textContent=step.title;document.getElementById('tut-text').textContent=step.text;document.getElementById('tutorial-modal').classList.add('show')
+}
+document.getElementById('tut-next').addEventListener('click',()=>{G.tutorialStep++;showTutorialStep()});
+document.getElementById('tut-skip').addEventListener('click',()=>{document.getElementById('tutorial-modal').classList.remove('show');G.tutorialDone=true;saveGame()});
+
+// ==================== TOAST & LOG ====================
+function showToast(icon,msg){
+  const toast=document.createElement('div');toast.className='toast';toast.innerHTML=`<div class="toast-content"><span class="icon">${icon}</span><span class="msg">${msg}</span></div>`;document.getElementById('toast-container').appendChild(toast);setTimeout(()=>{toast.style.opacity='0';setTimeout(()=>toast.remove(),500)},3000)
+}
+function addLog(msg){
+  const now=new Date(),time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('log-area').innerHTML+=`<div class="log-entry"><span class="time">${time}</span>${msg}</div>`;
+  const la=document.getElementById('log-area');la.scrollTop=la.scrollHeight;while(la.children.length>100)la.removeChild(la.firstChild)
+}
+
+// ==================== RENDER ALL ====================
+function renderAll(){
+  document.getElementById('money').textContent='€'+Math.floor(G.money).toLocaleString();
+  document.getElementById('rep').textContent=Math.floor(G.reputation)+' ⭐';
+  document.getElementById('knowledge').textContent=Math.floor(G.knowledge)+' 🧠';
+  document.getElementById('empcount').textContent=G.employees.length+' 👥';
+  document.getElementById('day').textContent='Day '+G.day;
+  document.getElementById('money').style.color=G.money<0?'#dc2626':G.money<5000?'#d97706':'#059669';
+
+  const office=OFFICES[G.officeLevel];
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="lbl">💰 Money</div><div class="val money">€${Math.floor(G.money).toLocaleString()}</div></div>
+    <div class="stat-card"><div class="lbl">⭐ Rep</div><div class="val rep">${Math.floor(G.reputation)}</div></div>
+    <div class="stat-card"><div class="lbl">🧠 Knowledge</div><div class="val know">${Math.floor(G.knowledge)}</div></div>
+    <div class="stat-card"><div class="lbl">👥 Team</div><div class="val emp">${G.employees.length}/${office.capacity}</div></div>
+    <div class="stat-card"><div class="lbl">✅ Done</div><div class="val">${G.completedProjects}</div></div>
+    <div class="stat-card"><div class="lbl">🏢 Office</div><div class="val">${office.icon}</div></div>
+    <div class="stat-card"><div class="lbl">⚡ Active</div><div class="val">${G.activeProjects.length}</div></div>
+    <div class="stat-card"><div class="lbl">📦 Products</div><div class="val">${G.products.length}</div></div>`;
+
+  // Daily reward
+  document.getElementById('daily-reward-area').innerHTML=G.dailyStreak>0?`<div class="daily-reward"><div class="streak">🔥 ${G.dailyStreak}-Day Streak</div><div style="font-size:0.82rem;color:var(--text2)">+€${(500+G.dailyStreak*200).toLocaleString()} daily bonus</div></div>`:'';
+
+  // End game banner
+  const won=G.money>=1000000000&&G.employees.length>=1000&&G.officeLevel>=7&&G.reputation>=100&&G.unlockedTech.length>=TECH_TREE.length;
+  document.getElementById('endgame-banner').innerHTML=won?`<div class="endgame-banner"><h2>👑 WORLD\'S #1 TECH COMPANY!</h2><p>You\'ve conquered the tech world. Prestige to keep going!</p></div>`:'';
+
+  // Active projects
+  const ap=document.getElementById('active-projects');
+  if(G.activeProjects.length===0)ap.innerHTML='<p style="color:var(--text3)">No active projects. Visit the Market!</p>';
+  else ap.innerHTML=G.activeProjects.map(p=>`<div class="item-card"><div class="info"><div class="name">${p.icon} ${p.project} <span class="badge badge-tier${p.tier}">T${p.tier}</span>${p.legendary?'<span class="badge badge-legendary">LEGENDARY</span>':''}</div><div class="sub">${p.client} — €${p.reward.toLocaleString()} | ${Math.floor(p.quality)}%</div><div class="progress-bar"><div class="progress-fill purple" style="width:${p.quality}%"></div></div><div class="sub" style="margin-top:3px">Assigned: ${p.assigned.map(eid=>{const e=G.employees.find(emp=>emp.id===eid);return e?`<span style="cursor:pointer;color:#4c1d95" onclick="assignEmployee(${eid},'${p.id}')">${e.icon}${e.name}</span>`:''}).join(', ')||'<span style="color:var(--text3)">None</span>'}<button class="btn btn-outline btn-sm" style="margin-left:6px" onclick="assignBestEmployee('${p.id}')">+Assign</button></div></div><button class="btn btn-danger btn-sm" onclick="cancelProject('${p.id}')">Cancel</button></div>`).join('');
+
+  // Achievements
+  document.getElementById('achievements-list').innerHTML=ACHIEVEMENTS.map(a=>{const u=G.achievements.includes(a.id);return`<div style="padding:10px;background:#fffef5;border-radius:8px;opacity:${u?'1':'0.4'};text-align:center;border:1px solid var(--border)"><div style="font-size:1.4rem">${u?'🏆':'🔒'}</div><div style="font-weight:600;font-size:0.82rem">${a.name}</div><div style="font-size:0.7rem;color:var(--text3)">${a.desc}</div></div>`}).join('');
+
+  // Market
+  document.getElementById('market-list').innerHTML=G.marketListings.length===0?'<p style="color:var(--text3)">No contracts. They refresh periodically.</p>':G.marketListings.map(m=>{const techMet=!m.requires||G.unlockedTech.includes(m.requires);return`<div class="item-card"><div class="info"><div class="name">${m.legendary?'💎 ':''}${m.icon} ${m.project} <span class="badge badge-tier${m.tier}">T${m.tier}</span>${m.legendary?'<span class="badge badge-legendary">LEGENDARY</span>':''}</div><div class="sub">${m.client} | ~${m.days}d | Min Skill:${m.minSkill}</div>${!techMet?`<div style="color:#dc2626;font-size:0.72rem">Requires:${m.requires}</div>`:''}</div><div class="stats"><div class="stat"><div class="sv" style="color:#059669">€${m.reward.toLocaleString()}</div></div><button class="btn btn-success btn-sm" onclick="acceptContractById('${m.id}')" ${!techMet?'disabled':''}>Accept</button></div></div>`}).join('');
+
+  // Employees
+  document.getElementById('employee-list').innerHTML=G.employees.length===0?'<p style="color:var(--text3)">No employees!</p>':G.employees.map(e=>{const hc=e.happiness>=65?'high':e.happiness>=35?'med':'low';const a=e.assigned?G.activeProjects.find(p=>p.id===e.assigned):null;return`<div class="item-card"><div class="info"><div class="name">${e.icon} ${e.name} — ${e.title} <span class="emp-happy ${hc}"></span></div><div class="sub">Lv:${e.level}|Skill:${e.skill}|XP:${Math.floor(e.experience)}/${e.level*20}|Happy:${Math.floor(e.happiness)}%</div><div class="sub">Salary:€${e.salary.toLocaleString()}/mo</div>${a?`<div class="sub" style="color:#4c1d95">📋 On:${a.project}</div>`:'<div class="sub" style="color:#d97706">⚡ Idle</div>'}</div><div class="stats"><button class="btn btn-outline btn-sm" onclick="boostEmployee(${e.id})">☕ Boost</button><button class="btn btn-danger btn-sm" onclick="fireEmployee(${e.id})">Fire</button></div></div>`}).join('');
+
+  // Office
+  const co=OFFICES[G.officeLevel];
+  document.getElementById('office-current').innerHTML=`<div class="icon">${co.icon}</div><div class="name">${co.name}</div><div class="details">Capacity:${co.capacity}|Productivity:${(co.prodBonus*100).toFixed(0)}%|${co.desc}</div>`;
+  document.getElementById('office-upgrades').innerHTML=OFFICES.map((o,i)=>{const c=i===G.officeLevel,n=i===G.officeLevel+1;return`<div class="office-card" style="opacity:${c?'1':i<G.officeLevel?'0.5':'0.7'};border-color:${c?'#4c1d95':'var(--border)'}"><div class="office-icon">${o.icon}</div><div class="office-name">${o.name}</div><div class="office-bonus">Cap:${o.capacity}|+${(o.prodBonus*100).toFixed(0)}% Prod</div>${c?'<span class="badge badge-ai" style="margin-top:4px">CURRENT</span>':''}${n?`<button class="btn btn-primary btn-sm" style="margin-top:6px" ${G.money>=o.cost?'':'disabled'} onclick="upgradeOffice(${i})">€${o.cost.toLocaleString()}</button>`:''}${i<G.officeLevel?'<span style="font-size:0.72rem;color:var(--text3)">✓</span>':''}${i>G.officeLevel+1?'<span style="font-size:0.72rem;color:var(--text3)">🔒</span>':''}</div>`}).join('');
+
+  // Departments
+  document.getElementById('departments').innerHTML=DEPARTMENTS.map(d=>{const l=G.deptLevels[d.id]||0;return`<div class="dept-card"><div class="dept-icon">${d.icon}</div><h4>${d.name}</h4><p>${d.desc}</p><div class="dept-level">Lv:${l}/10</div><button class="btn btn-outline btn-sm" style="margin-top:6px" onclick="upgradeDepartment('${d.id}')" ${l>=10?'disabled':''}>${l===0?'Establish €'+(d.cost).toLocaleString():'Upgrade €'+(d.cost*(l+1)).toLocaleString()}</button></div>`}).join('');
+
+  // Global
+  const btnE=document.getElementById('btn-expand');const goD=document.getElementById('global-offices');
+  if(G.officeLevel>=2){btnE.style.display='inline-flex';goD.innerHTML=GLOBAL_OFFICES.map(o=>{const ow=G.unlockedOffices.find(uo=>uo.city===o.city);return`<div class="dept-card" style="opacity:${ow?'1':'0.5'}"><div class="dept-icon">${o.icon}</div><h4>${o.city}</h4><p>${o.bonus}</p>${ow?'<span class="badge badge-ai">ACTIVE</span>':`<button class="btn btn-outline btn-sm" style="margin-top:6px" onclick="expandGlobalTo('${o.city}')">€${o.cost.toLocaleString()}</button>`}</div>`}).join('')}else{btnE.style.display='none';goD.innerHTML=''}
+
+  // Tech
+  document.getElementById('tech-tree').innerHTML=TECH_TREE.map(t=>{const u=G.unlockedTech.includes(t.id),c=!u&&(!t.requires||G.unlockedTech.includes(t.requires))&&G.knowledge>=t.cost;return`<div class="tech-item ${u?'unlocked':'locked'}"><div class="tech-icon">${t.icon}</div><div class="tech-info"><div class="tech-name">${t.name}</div><div class="tech-cost">${u?'✅ Unlocked':'🧠'+t.cost+' Knowledge'}</div></div>${!u?`<button class="btn btn-outline btn-sm" ${c?'':'disabled'} onclick="unlockTech('${t.id}')">Research</button>`:''}</div>`}).join('');
+
+  // Products
+  document.getElementById('products-list').innerHTML=G.products.length===0?'<p style="color:var(--text3)">No products yet.</p>':G.products.map(p=>`<div class="product-card"><div class="prod-name">${p.icon} ${p.name}</div><div style="font-size:0.78rem;color:var(--text2)">${p.desc}</div><div class="prod-income">+€${p.income.toLocaleString()}/mo</div></div>`).join('');
+
+  // Stats
+  document.getElementById('stats-detailed').innerHTML=`
+    <div class="stat-card"><div class="lbl">Total Earned</div><div class="val money">€${Math.floor(G.totalEarned).toLocaleString()}</div></div>
+    <div class="stat-card"><div class="lbl">Projects</div><div class="val">${G.completedProjects}</div></div>
+    <div class="stat-card"><div class="lbl">Active</div><div class="val">${G.activeProjects.length}</div></div>
+    <div class="stat-card"><div class="lbl">Team</div><div class="val emp">${G.employees.length}</div></div>`;
+  document.getElementById('company-stats').innerHTML=`
+    <div style="background:#fffef5;padding:11px;border-radius:8px;border:1px solid var(--border)"><strong>Office:</strong>${OFFICES[G.officeLevel].name}</div>
+    <div style="background:#fffef5;padding:11px;border-radius:8px;border:1px solid var(--border)"><strong>Tech:</strong>${G.unlockedTech.length}/${TECH_TREE.length}</div>
+    <div style="background:#fffef5;padding:11px;border-radius:8px;border:1px solid var(--border)"><strong>Departments:</strong>${G.unlockedDepts.length}/${DEPARTMENTS.length}</div>
+    <div style="background:#fffef5;padding:11px;border-radius:8px;border:1px solid var(--border)"><strong>Products:</strong>${G.products.length}</div>
+    <div style="background:#fffef5;padding:11px;border-radius:8px;border:1px solid var(--border)"><strong>Global Offices:</strong>${G.unlockedOffices.length}/${GLOBAL_OFFICES.length}</div>
+    <div style="background:#fffef5;padding:11px;border-radius:8px;border:1px solid var(--border)"><strong>Prestige:</strong>${G.prestigeCount}x (${G.prestigeBonus||0}% bonus)</div>`;
+  document.getElementById('recent-achievements').innerHTML=G.achievements.slice(-6).map(aid=>{const a=ACHIEVEMENTS.find(x=>x.id===aid);return a?`<div style="padding:9px;background:#fffef5;border-radius:8px;text-align:center;border:1px solid var(--border)"><div style="font-size:1.3rem">🏆</div><div style="font-weight:600;font-size:0.82rem">${a.name}</div><div style="font-size:0.7rem;color:var(--text3)">${a.desc}</div></div>`:''}).join('')||'<p style="color:var(--text3)">Complete achievements to see them here!</p>';
+
+  // Prestige info
+  const pBonus=Math.floor(G.totalEarned/10000000);
+  document.getElementById('prestige-info').innerHTML=`<p style="font-size:0.85rem">Total Earned: <strong>€${Math.floor(G.totalEarned).toLocaleString()}</strong> → Prestige Bonus: <strong>+${pBonus}%</strong></p>`;
+  document.getElementById('prestige-btn').disabled=pBonus<1;
+
+  // Leaderboard
+  updateLeaderboard();
+}
+
+// ==================== LEADERBOARD ====================
+function updateLeaderboard(){
+  let lb=[];try{lb=JSON.parse(localStorage.getItem('starlabs_leaderboard')||'[]')}catch(e){}
+  const entry={value:Math.floor(G.totalEarned+G.money),projects:G.completedProjects,employees:G.employees.length,date:new Date().toISOString()};
+  lb.push(entry);lb.sort((a,b)=>b.value-a.value);lb=lb.slice(0,10);
+  localStorage.setItem('starlabs_leaderboard',JSON.stringify(lb));
+  document.getElementById('leaderboard-body').querySelector('tbody').innerHTML=lb.map((e,i)=>`<tr><td>${i+1}</td><td>${i===0&&e.value===entry.value?'👑 ':''}StarLabs Co.</td><td>€${Math.floor(e.value).toLocaleString()}</td><td>${e.projects}</td><td>${e.employees}</td></tr>`).join('')
+}
+
+// ==================== EXTRA ACTIONS ====================
+function acceptContractById(id){const l=G.marketListings.find(m=>m.id===id);if(l)acceptContract(l)}
+function assignBestEmployee(pid){const av=G.employees.filter(e=>!e.assigned);if(av.length===0){addLog('❌ No available employees.');return}av.sort((a,b)=>b.skill-a.skill);assignEmployee(av[0].id,pid)}
+function cancelProject(pid){const i=G.activeProjects.findIndex(p=>p.id===pid);if(i===-1)return;const p=G.activeProjects[i];for(const eid of p.assigned){const e=G.employees.find(emp=>emp.id===eid);if(e)e.assigned=null}G.activeProjects.splice(i,1);G.reputation=Math.max(0,G.reputation-2);addLog('❌ Cancelled: '+p.project);renderAll()}
+function boostEmployee(eid){const e=G.employees.find(emp=>emp.id===eid);if(!e)return;if(G.money<500){addLog('❌ Need €500.');return}G.money-=500;e.happiness=Math.min(100,e.happiness+20);addLog('☕ Boosted '+e.name);renderAll()}
+function fireEmployee(eid){if(G.employees.length<=1){addLog('❌ Cannot fire last employee!');return}const e=G.employees.find(emp=>emp.id===eid);if(!e)return;if(e.assigned){const p=G.activeProjects.find(pr=>pr.id===e.assigned);if(p)p.assigned=p.assigned.filter(id=>id!==eid)}G.employees=G.employees.filter(emp=>emp.id!==eid);G.reputation=Math.max(0,G.reputation-1);addLog('👋 Fired '+e.name);renderAll()}
+
+// ==================== NAVIGATION ====================
+document.querySelectorAll('.nav-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('panel-'+b.dataset.panel).classList.add('active');renderAll()})});
+document.querySelectorAll('.speed-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.speed-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');G.tickSpeed=parseInt(b.dataset.speed)})});
+
+// ==================== SAVE/LOAD ====================
+function saveGame(){try{localStorage.setItem('starlabs_tycoon_save',JSON.stringify(G))}catch(e){}}
+function loadGame(){try{const d=localStorage.getItem('starlabs_tycoon_save');if(d){const p=JSON.parse(d);G={...JSON.parse(JSON.stringify(DEFAULT_STATE)),...p};G.employees=G.employees||[];G.activeProjects=G.activeProjects||[];G.marketListings=G.marketListings||[];G.products=G.products||[];G.unlockedTech=G.unlockedTech||['web'];G.unlockedDepts=G.unlockedDepts||[];G.deptLevels=G.deptLevels||{};G.achievements=G.achievements||[];G.unlockedOffices=G.unlockedOffices||[];G.dailyStreak=G.dailyStreak||0;G.lastLoginDay=G.lastLoginDay||0;G.prestigeCount=G.prestigeCount||0;G.prestigeBonus=G.prestigeBonus||0;if(G.marketListings.length===0)refreshMarket();addLog('💾 Game loaded!');return true}}catch(e){}return false}
+function resetGame(){if(confirm('Reset all progress?')){localStorage.removeItem('starlabs_tycoon_save');G=JSON.parse(JSON.stringify(DEFAULT_STATE));G.employees=[];G.activeProjects=[];G.marketListings=[];G.products=[];G.unlockedTech=['web'];G.unlockedDepts=[];G.deptLevels={};G.achievements=[];G.unlockedOffices=[];G.employeeIdCounter=1;G.prestigeCount=0;G.prestigeBonus=0;initGame();addLog('🔄 Game reset!')}}
+setInterval(saveGame,15000);window.addEventListener('beforeunload',saveGame);
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey){switch(e.key.toLowerCase()){case's':e.preventDefault();saveGame();addLog('💾 Saved!');break;case'r':e.preventDefault();loadGame();break;case'z':e.preventDefault();resetGame();break}}});
+
+// ==================== START ====================
+if(!loadGame())initGame();
+renderAll();
+addLog('💡 Ctrl+S save | Ctrl+R reload | Ctrl+Z reset');
+</script>
+</body>
+</html>
